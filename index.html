@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassMate - Dynamique et Administration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        body {
+
+            background-image: 
+                linear-gradient(135deg, rgba(175, 208, 241, 0.5) 0%, rgba(57, 213, 117, 0.6) 100%), 
+                url('3-applications-pour-les-etudiant-en-France.png'); 
+            
+            background-size: cover; /* Assure que l'image couvre tout le fond */
+            background-repeat: no-repeat;
+            background-attachment: fixed; /* L'image reste fixe lors du défilement */
+            background-color: #0984e3; /* Couleur de secours si l'image ne charge pas */
+            
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333; /* Texte des cartes */
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Cartes et Ombres */
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: all 0.4s ease-out; 
+            /* Rendre la carte légèrement transparente pour apercevoir le fond */
+            background: rgba(255,255,255,0.95); 
+            border: none;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(0,0,0,0.2); }
+        
+        /* Boutons */
+        .btn-attractive { border-radius: 20px; font-weight: bold; transition: all 0.3s; }
+        
+        /* Accueil (Hero Section) */
+        .hero { 
+            text-align: center; 
+            padding: 100px 0; 
+            color: white; 
+            /* Rendre le texte plus lisible sur l'image */
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7); 
+        }
+        .hidden { display: none; }
+        
+        /* Styles pour les titres des autres pages */
+        .text-white { 
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);
+        }
+        
+        /* Le reste de vos styles CSS... */
+        .accordion-item {
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        .accordion-button:not(.collapsed) {
+            color: white;
+            background-color: #0d6efd; 
+            box-shadow: none;
+            border-radius: 8px 8px 0 0;
+        }
+        .accordion-button {
+            background-color: #e9ecef;
+            border-radius: 8px;
+            font-weight: bold;
+            padding: 15px;
+            transition: background-color 0.3s ease;
+        }
+        .accordion-button:hover {
+            background-color: #dee2e6;
+        }
+
+        /* Contenu des cours (Dynamique) */
+        .course-list-item { 
+            display: flex; 
+            flex-direction: column; 
+            padding: 15px;
+            border-left: 5px solid;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-out; 
+            background-color: rgba(255,255,255,0.9); /* L'arrière-plan des listes doit rester clair */
+        }
+        .course-list-item:hover {
+            transform: scale(1.005);
+            background-color: rgba(255,255,255,1); 
+        }
+        .course-list-item.course { border-color: #0d6efd; background-color: rgba(231, 241, 255, 0.9); } 
+        .course-list-item.assignment { border-color: #dc3545; background-color: rgba(252, 231, 232, 0.9); } 
+        
+        /* Style spécifique Admin */
+        #adminPage .card-header {
+            background-color: #212529; 
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Styles pour les avatars d'étudiants */
+        .student-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            margin: 10px;
+            transition: transform 0.2s ease;
+        }
+        .student-avatar:hover {
+            transform: scale(1.1);
+        }
+        
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="bi bi-house-door-fill"></i> ClassMate</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showPage('home')">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('dashboard')">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-sm btn-outline-warning ms-2" href="#" onclick="showPage('adminLogin')">
+                            <i class="bi bi-shield-lock-fill"></i> Admin
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div id="home" class="container-fluid">
+        <div class="container">
+            <div class="hero">
+                <h1 class="display-3 fw-bold">Bienvenue sur ClassMate</h1>
+                <p class="fs-4">Gérez votre classe virtuelle avec élégance et simplicité.</p>
+                <button class="btn btn-attractive btn-light btn-lg" onclick="showPage('dashboard')"><i class="bi bi-arrow-right-circle"></i> Accéder au Dashboard</button>
+            </div>
+            
+            <div class="row mt-5 pt-4 text-center">
+                <h3 class="text-white mb-4 fw-bold" style="text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);">Nos Étudiants</h3>
+                <div class="col-12 d-flex justify-content-center flex-wrap" id="studentAvatars">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard" class="container-fluid hidden">
+        <div class="container mt-5">
+            <div class="text-center mb-4">
+                <h1 class="display-4 text-white fw-bold" style="text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);"><i class="bi bi-speedometer2"></i> Dashboard Classe</h1>
+            </div>
+
+            <div class="accordion" id="dashboardAccordion">
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            <i class="bi bi-person-plus-fill me-2"></i> 1. Ajouter des Étudiants et Noter
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#dashboardAccordion">
+                        <div class="accordion-body">
+                            
+                            <h5 class="mb-3 text-primary">Nouveau Stagiaire</h5>
+                            <form id="studentForm" class="mb-4">
+                                <div class="row g-3">
+                                    <div class="col-md-5">
+                                        <input type="text" id="studentName" class="form-control" placeholder="Nom de l'étudiant" required>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <input type="email" id="studentEmail" class="form-control" placeholder="Email" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="submit" class="btn btn-attractive btn-primary w-100"><i class="bi bi-check-circle"></i> Ajouter</button>
+                                    </div>
+                                </div>
+                            </form>
+                            
+                            <hr>
+                            
+                            <h5 class="mt-4 mb-3 text-warning">Notes</h5>
+                             <div class="table-responsive">
+                                 <table class="table table-hover align-middle">
+                                     <thead>
+                                         <tr class="table-warning">
+                                             <th>Étudiant</th>
+                                             <th>Note Actuelle</th>
+                                             <th>Action</th>
+                                         </tr>
+                                     </thead>
+                                     <tbody id="gradesTable">
+                                     </tbody>
+                                 </table>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            <i class="bi bi-journal-check me-2"></i> 2. Gestion des Cours & Devoirs
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#dashboardAccordion">
+                        <div class="accordion-body">
+                            
+                            <h5 class="mb-3 text-success">Publier un Nouveau Contenu</h5>
+                            <form id="courseForm" class="mb-5">
+                                <div class="row g-3">
+                                    <div class="col-md-7">
+                                        <input type="text" id="courseTitle" class="form-control" placeholder="Titre (ex: Algorithmes - Chapitre 1)" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select id="courseType" class="form-select" required>
+                                            <option value="course">Cours (Matériel)</option>
+                                            <option value="assignment">Devoir (Tâche)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="submit" class="btn btn-attractive btn-success w-100"><i class="bi bi-cloud-arrow-up-fill"></i> Publier</button>
+                                    </div>
+                                    
+                                    <div class="col-12">
+                                        <div class="input-group">
+                                            <button class="btn btn-outline-secondary" type="button" id="selectFileButton">
+                                                <i class="bi bi-folder-fill"></i> Fichier Local
+                                            </button>
+                                            <input type="text" class="form-control" id="resourceInputDisplay" placeholder="Coller un Lien URL (Drive, Vidéo, etc.) ou choisir un fichier" aria-label="Lien ou Fichier">
+                                            <input type="file" id="courseFile" class="d-none">
+                                            <button class="btn btn-outline-danger" type="button" id="clearResourceButton" style="display:none;">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text text-muted">*Les fichiers locaux ne sont pas conservés après le rechargement de la page. Les liens externes sont recommandés.</div>
+                                    </div>
+                                    
+                                    <div class="col-12">
+                                        <textarea id="courseDescription" class="form-control" placeholder="Instructions, objectifs ou description courte..." rows="2" required></textarea>
+                                    </div>
+                                </div>
+                            </form>
+                            
+                            <h5 class="mt-4 mb-3 text-info">Contenus Publiés</h5>
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" id="courseSearch" class="form-control" placeholder="Rechercher par titre ou description..." oninput="filterCourses()">
+                            </div>
+                            
+                            <div id="courseList">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            <i class="bi bi-calendar-check-fill me-2"></i> 3. Gestion de la Présence
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#dashboardAccordion">
+                        <div class="accordion-body">
+                            <p class="mb-3 text-info">Cochez la présence pour chaque étudiant (sauvegarde automatique) :</p>
+                            <ul id="attendanceList" class="list-group">
+                                </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    
+    <div id="adminLogin" class="container-fluid hidden">
+        <div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+            <div class="card p-4" style="width: 400px;">
+                <div class="card-header text-center bg-warning text-dark">
+                    <i class="bi bi-shield-lock-fill fs-3"></i>
+                    <h4 class="mb-0">Accès Administrateur</h4>
+                </div>
+                <div class="card-body">
+                    <form id="adminLoginForm">
+                        <div class="mb-3">
+                            <label for="adminPassword" class="form-label">Mot de passe</label>
+                            <input type="password" class="form-control" id="adminPassword" required>
+                            <div id="loginFeedback" class="text-danger mt-2" style="display: none;">Mot de passe incorrect.</div>
+                        </div>
+                        <button type="submit" class="btn btn-attractive btn-dark w-100">Se Connecter</button>
+                        <p class="mt-3 text-center text-muted"><small>Mot de passe démo : `admin123`</small></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPage" class="container-fluid hidden">
+        <div class="container mt-5">
+            <div class="text-center mb-5">
+                <h1 class="display-4 text-white fw-bold" style="text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);"><i class="bi bi-gear-fill"></i> Panneau d'Administration</h1>
+                <p class="text-white fs-5" style="text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);">Gestion complète des données</p>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-dark">
+                    <i class="bi bi-people-fill me-2"></i> Gestion des Étudiants et Suppression
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr class="table-secondary">
+                                    <th>#</th>
+                                    <th>Nom</th>
+                                    <th>Email</th>
+                                    <th>Présent</th>
+                                    <th>Note</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminStudentsTable">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-dark">
+                    <i class="bi bi-journal-x me-2"></i> Gestion et Suppression des Contenus
+                </div>
+                <div class="card-body">
+                    <div id="adminCoursesList" class="list-group">
+                        </div>
+                </div>
+            </div>
+
+            <div class="card mb-4 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Zone Dangereuse
+                </div>
+                <div class="card-body">
+                    <p class="text-danger">Cette action effacera DÉFINITIVEMENT toutes les données (étudiants et cours) du navigateur.</p>
+                    <button class="btn btn-lg btn-danger" onclick="clearAllData()">
+                        <i class="bi bi-trash"></i> EFFACER TOUTES LES DONNÉES
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- CONSTANTES ET VARIABLES GLOBALES ---
+        const studentForm = document.getElementById('studentForm');
+        const studentName = document.getElementById('studentName');
+        const studentEmail = document.getElementById('studentEmail');
+        const attendanceList = document.getElementById('attendanceList');
+        const gradesTable = document.getElementById('gradesTable');
+        const studentAvatars = document.getElementById('studentAvatars'); 
+        
+        const courseForm = document.getElementById('courseForm');
+        const courseTitle = document.getElementById('courseTitle');
+        const courseType = document.getElementById('courseType');
+        const courseDescription = document.getElementById('courseDescription');
+        const courseFile = document.getElementById('courseFile'); 
+        const resourceInputDisplay = document.getElementById('resourceInputDisplay'); 
+        const selectFileButton = document.getElementById('selectFileButton');
+        const clearResourceButton = document.getElementById('clearResourceButton');
+        const courseList = document.getElementById('courseList');
+        const courseSearch = document.getElementById('courseSearch');
+        
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const adminPassword = document.getElementById('adminPassword');
+        const loginFeedback = document.getElementById('loginFeedback');
+        const adminStudentsTable = document.getElementById('adminStudentsTable');
+        const adminCoursesList = document.getElementById('adminCoursesList');
+        
+        const ADMIN_PASSWORD = 'admin123'; 
+        
+        const STUDENT_STORAGE_KEY = 'classMate_students';
+        const COURSE_STORAGE_KEY = 'classMate_courses';
+        
+        let students = [];
+        let courses = []; 
+        let currentFileReference = null; 
+
+        // URLs d'avatars génériques
+        const genericAvatars = [
+            'https://i.pravatar.cc/150?img=1',
+            'https://i.pravatar.cc/150?img=2',
+            'https://i.pravatar.cc/150?img=3',
+            'https://i.pravatar.cc/150?img=4',
+            'https://i.pravatar.cc/150?img=5',
+            'https://i.pravatar.cc/150?img=6',
+            'https://i.pravatar.cc/150?img=7',
+            'https://i.pravatar.cc/150?img=8',
+            'https://i.pravatar.cc/150?img=9',
+            'https://i.pravatar.cc/150?img=10',
+            'https://i.pravatar.cc/150?img=11',
+            'https://i.pravatar.cc/150?img=12',
+            'https://i.pravatar.cc/150?img=13',
+            'https://i.pravatar.cc/150?img=14',
+            'https://i.pravatar.cc/150?img=15',
+            'https://i.pravatar.cc/150?img=16',
+        ];
+
+        // ----------------------------------------------------------------
+        // GESTION DES NOTIFICATIONS (TOASTS)
+        // ----------------------------------------------------------------
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.querySelector('.toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const bgColor = type === 'success' ? 'bg-success' : 
+                            type === 'danger' ? 'bg-danger' : 
+                            type === 'warning' ? 'bg-warning' :
+                            'bg-info';
+            
+            const toastHtml = `
+                <div class="toast align-items-center text-white ${bgColor} border-0" role="alert" aria-live="assertive" aria-atomic="true" id="${toastId}">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-bell-fill me-2"></i> ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+            
+            // Nettoyage après fermeture
+            toastElement.addEventListener('hidden.bs.toast', function () {
+                toastElement.remove();
+            });
+        }
+        
+        // ----------------------------------------------------------------
+        // GESTION DU LOCALSTORAGE
+        // ----------------------------------------------------------------
+
+        function saveToStorage() {
+            localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(students));
+            const coursesToStore = courses.map(c => ({
+                title: c.title, type: c.type, description: c.description,
+                link: c.link, date: c.date, isCourse: c.isCourse
+            }));
+            localStorage.setItem(COURSE_STORAGE_KEY, JSON.stringify(coursesToStore));
+        }
+
+        function loadFromStorage() {
+            const storedStudents = localStorage.getItem(STUDENT_STORAGE_KEY);
+            const storedCourses = localStorage.getItem(COURSE_STORAGE_KEY);
+
+            if (storedStudents) {
+                try {
+                    students = JSON.parse(storedStudents);
+                } catch (e) { students = []; }
+            }
+            
+            if (storedCourses) {
+                try {
+                    courses = JSON.parse(storedCourses);
+                    courses.forEach(c => {
+                        c.fileReference = null; 
+                    });
+                } catch (e) { courses = []; }
+            }
+        }
+        
+        function clearAllData() {
+            if (confirm("ATTENTION : Êtes-vous ABSOLUMENT SÛR de vouloir effacer TOUTES les données (Étudiants et Cours) ? Cette action est irréversible.")) {
+                localStorage.removeItem(STUDENT_STORAGE_KEY);
+                localStorage.removeItem(COURSE_STORAGE_KEY);
+                students = [];
+                courses = [];
+                showToast("Toutes les données ont été effacées !", 'danger');
+                showPage('adminPage'); 
+                updateUI(); 
+            }
+        }
+
+        // ----------------------------------------------------------------
+        // GESTION DE L'AUTHENTIFICATION ADMIN 
+        // ----------------------------------------------------------------
+
+        adminLoginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (adminPassword.value === ADMIN_PASSWORD) {
+                loginFeedback.style.display = 'none';
+                showToast("Connexion Administrateur réussie.", 'warning');
+                showPage('adminPage');
+                updateAdminTables();
+            } else {
+                loginFeedback.style.display = 'block';
+                adminPassword.value = '';
+            }
+        });
+        
+        // ----------------------------------------------------------------
+        // GESTION DE L'INPUT FICHIER/URL 
+        // ----------------------------------------------------------------
+
+        function resetResourceInput() {
+            if (currentFileReference) {
+                URL.revokeObjectURL(currentFileReference); 
+            }
+            currentFileReference = null;
+            courseFile.value = null; 
+            resourceInputDisplay.value = ''; 
+            resourceInputDisplay.readOnly = false;
+            clearResourceButton.style.display = 'none';
+        }
+        
+        selectFileButton.addEventListener('click', () => {
+            resetResourceInput(); 
+            courseFile.click(); 
+        });
+
+        courseFile.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                currentFileReference = URL.createObjectURL(file); 
+                resourceInputDisplay.value = `[Fichier local] : ${file.name}`;
+                resourceInputDisplay.readOnly = true; 
+                clearResourceButton.style.display = 'block';
+                showToast(`Fichier sélectionné : ${file.name}`, 'info');
+            }
+        });
+
+        clearResourceButton.addEventListener('click', () => {
+            resetResourceInput();
+            showToast("Ressource annulée.", 'info');
+        });
+        
+        resourceInputDisplay.addEventListener('input', () => {
+            if (resourceInputDisplay.value.trim() !== '' && !resourceInputDisplay.readOnly) {
+                if (currentFileReference) {
+                    resetResourceInput(); 
+                }
+                clearResourceButton.style.display = 'block';
+            } else if (resourceInputDisplay.value.trim() === '') {
+                resetResourceInput(); 
+            }
+        });
+
+        // ----------------------------------------------------------------
+        // LOGIQUE DES FORMULAIRES 
+        // ----------------------------------------------------------------
+
+        studentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = studentName.value.trim();
+            const email = studentEmail.value.trim();
+            if (name && email) {
+                const avatarIndex = students.length % genericAvatars.length;
+                const student = { name, email, present: false, grade: '-', avatar: genericAvatars[avatarIndex] }; 
+                students.push(student);
+                saveToStorage(); 
+                updateUI();
+                showToast(`Étudiant ${name} ajouté !`, 'success');
+                studentName.value = '';
+                studentEmail.value = '';
+            }
+        });
+
+        courseForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = courseTitle.value.trim();
+            const type = courseType.value;
+            const description = courseDescription.value.trim();
+            
+            let resourceLink = resourceInputDisplay.value.trim();
+            
+            if (currentFileReference) {
+                resourceLink = currentFileReference; 
+            } else if (resourceLink !== '' && !resourceLink.startsWith('http')) {
+                showToast("Veuillez entrer une URL valide (commençant par http) ou sélectionner un fichier local.", 'danger');
+                return;
+            }
+            
+            if (title && description) {
+                const now = new Date();
+                const dateString = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR');
+                
+                const newContent = { 
+                    title, type, description, link: resourceLink, 
+                    fileReference: currentFileReference, 
+                    date: dateString,
+                    isCourse: type === 'course' 
+                };
+                
+                courses.unshift(newContent); 
+                saveToStorage(); 
+                updateUI();
+                showToast(`Contenu "${title}" publié !`, 'success');
+                
+                courseTitle.value = '';
+                courseDescription.value = '';
+                courseType.value = 'course'; 
+                resetResourceInput(); 
+            }
+        });
+        
+        // ----------------------------------------------------------------
+        // FILTRAGE DYNAMIQUE DES COURS
+        // ----------------------------------------------------------------
+
+        function filterCourses() {
+            const searchTerm = courseSearch.value.toLowerCase();
+            const courseItems = courseList.children;
+
+            if (courseItems.length === 0) {
+                return; 
+            }
+            
+            Array.from(courseItems).forEach(item => {
+                const title = item.querySelector('strong').textContent.toLowerCase();
+                const description = item.querySelector('p').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                    item.style.opacity = 1;
+                } else {
+                    item.style.opacity = 0;
+                    setTimeout(() => {
+                        item.style.display = 'none';
+                    }, 300); 
+                }
+            });
+        }
+
+        // ----------------------------------------------------------------
+        // MISE À JOUR DE L'INTERFACE (Fonctions de rendu)
+        // ----------------------------------------------------------------
+
+        function updateUI() {
+            updateAttendanceList();
+            updateGradesTable();
+            updateCourseList();
+            updateStudentAvatars(); 
+            if(courseSearch) courseSearch.value = '';
+        }
+
+        function updateAttendanceList() {
+            attendanceList.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            students.forEach((student, index) => {
+                const liAttendance = document.createElement('li');
+                liAttendance.className = 'list-group-item d-flex justify-content-between align-items-center';
+                liAttendance.innerHTML = `
+                    <span><i class="bi bi-person-fill me-2 text-info"></i> ${student.name}</span>
+                    <div class="form-check form-switch">
+                         <input class="form-check-input" type="checkbox" role="switch" ${student.present ? 'checked' : ''} onchange="togglePresence(${index})">
+                         <label class="form-check-label">${student.present ? 'Présent' : 'Absent'}</label>
+                    </div>
+                `;
+                fragment.appendChild(liAttendance);
+            });
+            attendanceList.appendChild(fragment);
+        }
+        
+        function updateGradesTable() {
+            gradesTable.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            students.forEach((student, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${student.name}</td>
+                    <td><span class="badge ${student.grade === '-' ? 'bg-secondary' : 'bg-success'} fs-6">${student.grade}</span> / 20</td>
+                    <td>
+                        <div class="input-group">
+                            <input type="number" min="0" max="20" 
+                                class="form-control form-control-sm" 
+                                placeholder="Note" 
+                                style="max-width: 80px;"
+                                value="${student.grade == '-' ? '' : student.grade}" 
+                                oninput="setGrade(${index}, this.value)">
+                            <button class="btn btn-sm btn-outline-danger ms-2" onclick="deleteStudent(${index})">
+                                <i class="bi bi-trash-fill"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                fragment.appendChild(tr);
+            });
+            gradesTable.appendChild(fragment);
+        }
+
+        function updateCourseList() {
+            courseList.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            
+            if (courses.length === 0) {
+                courseList.innerHTML = `<div class="alert alert-info" role="alert"><i class="bi bi-info-circle-fill me-2"></i> Aucun contenu publié pour le moment.</div>`;
+                return;
+            }
+            
+            courses.forEach((course, index) => {
+                const isCourse = course.type === 'course';
+                const icon = isCourse ? 'bi-book-fill' : 'bi-clipboard-check-fill';
+                const tagClass = isCourse ? 'bg-primary' : 'bg-danger';
+                const courseTag = isCourse ? 'Cours' : 'Devoir';
+                const linkIcon = course.link ? '<i class="bi bi-link-45deg me-2"></i>' : '';
+                
+                const item = document.createElement('div');
+                item.className = `course-list-item ${course.type} shadow-sm`;
+                item.style.opacity = 1; 
+
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="badge ${tagClass} me-2">${courseTag}</span>
+                            <strong><i class="bi ${icon} me-1"></i> ${course.title}</strong>
+                        </div>
+                        <small class="text-muted text-end">Publié le ${course.date}</small>
+                    </div>
+                    <p class="mb-2 text-dark">${course.description}</p>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small>
+                            ${course.link ? `<a href="${course.link}" target="_blank" class="text-decoration-none text-success">${linkIcon} Accéder à la ressource</a>` : 'Aucune ressource liée'}
+                        </small>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteCourse(${index})" title="Supprimer ce contenu">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                `;
+                fragment.appendChild(item);
+            });
+            
+            courseList.appendChild(fragment);
+            
+            // Applique le filtre initial si l'utilisateur a tapé quelque chose
+            if(courseSearch.value) filterCourses();
+        }
+        
+        function updateStudentAvatars() {
+            studentAvatars.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            
+            if (students.length === 0) {
+                 studentAvatars.innerHTML = `<p class="text-white-50">Aucun étudiant n'a été ajouté.</p>`;
+                 return;
+            }
+            
+            students.slice(0, 10).forEach(student => {
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'text-center mx-2 my-2';
+                avatarDiv.innerHTML = `
+                    <img src="${student.avatar}" class="student-avatar" alt="Avatar de ${student.name}">
+                    <p class="text-white mt-1 mb-0"><small>${student.name.split(' ')[0]}</small></p>
+                `;
+                fragment.appendChild(avatarDiv);
+            });
+            
+            if (students.length > 10) {
+                const moreDiv = document.createElement('div');
+                moreDiv.className = 'text-center mx-2 my-2 d-flex align-items-center justify-content-center';
+                moreDiv.style.minHeight = '100px'; 
+                moreDiv.innerHTML = `<p class="text-white-50 mb-0">+ ${students.length - 10} autres</p>`;
+                fragment.appendChild(moreDiv);
+            }
+            
+            studentAvatars.appendChild(fragment);
+        }
+
+        function updateAdminTables() {
+            adminStudentsTable.innerHTML = '';
+            adminCoursesList.innerHTML = '';
+            
+            if (students.length === 0) {
+                 adminStudentsTable.innerHTML = `<tr><td colspan="6" class="text-center text-muted">Aucun étudiant à gérer.</td></tr>`;
+            } else {
+                students.forEach((student, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${student.name}</td>
+                        <td>${student.email}</td>
+                        <td><span class="badge ${student.present ? 'bg-success' : 'bg-secondary'}">${student.present ? 'Oui' : 'Non'}</span></td>
+                        <td>${student.grade} / 20</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent(${index}, true)">
+                                <i class="bi bi-trash-fill"></i> Supprimer
+                            </button>
+                        </td>
+                    `;
+                    adminStudentsTable.appendChild(tr);
+                });
+            }
+
+            if (courses.length === 0) {
+                 adminCoursesList.innerHTML = `<div class="alert alert-info" role="alert">Aucun contenu à gérer.</div>`;
+            } else {
+                courses.forEach((course, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'list-group-item d-flex justify-content-between align-items-center';
+                    item.innerHTML = `
+                        <div>
+                            <span class="badge ${course.type === 'course' ? 'bg-primary' : 'bg-danger'} me-2">${course.type.toUpperCase()}</span>
+                            <strong>${course.title}</strong>
+                            <small class="text-muted ms-3">(${course.date})</small>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="deleteCourse(${index}, true)">
+                            <i class="bi bi-trash-fill"></i> Supprimer
+                        </button>
+                    `;
+                    adminCoursesList.appendChild(item);
+                });
+            }
+        }
+        
+        // ----------------------------------------------------------------
+        // LOGIQUE DES ACTIONS
+        // ----------------------------------------------------------------
+
+        function togglePresence(index) {
+            students[index].present = !students[index].present;
+            saveToStorage();
+            updateAttendanceList(); 
+            // N'a pas besoin d'updateUI complet, juste l'AttendanceList
+        }
+
+        function setGrade(index, value) {
+            const grade = value.trim() === '' ? '-' : Math.min(20, Math.max(0, parseFloat(value)));
+            students[index].grade = grade;
+            saveToStorage();
+            updateGradesTable();
+            // N'a pas besoin d'updateUI complet, juste GradesTable
+        }
+
+        function deleteStudent(index, fromAdmin = false) {
+            const studentName = students[index].name;
+            if (confirm(`Voulez-vous vraiment supprimer l'étudiant ${studentName} ?`)) {
+                students.splice(index, 1);
+                saveToStorage();
+                showToast(`Étudiant ${studentName} supprimé.`, 'danger');
+                if (fromAdmin) {
+                    updateAdminTables();
+                }
+                updateUI(); // Met à jour tous les affichages
+            }
+        }
+
+        function deleteCourse(index, fromAdmin = false) {
+             const courseTitle = courses[index].title;
+             if (confirm(`Voulez-vous vraiment supprimer le contenu "${courseTitle}" ?`)) {
+                
+                // Si la ressource était un fichier temporaire, la révoquer
+                if (courses[index].fileReference) {
+                    URL.revokeObjectURL(courses[index].fileReference);
+                }
+                
+                courses.splice(index, 1);
+                saveToStorage();
+                showToast(`Contenu "${courseTitle}" supprimé.`, 'danger');
+                if (fromAdmin) {
+                    updateAdminTables();
+                }
+                updateCourseList(); // Met à jour seulement la liste des cours
+            }
+        }
+
+        // ----------------------------------------------------------------
+        // GESTION DES PAGES (Basée sur l'ID de la div)
+        // ----------------------------------------------------------------
+        
+        function showPage(pageId) {
+            // Masque toutes les sections
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('adminLogin').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            
+            // Affiche la section demandée
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            // Met à jour les liens de la navbar
+            document.querySelectorAll('.navbar-nav .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            const activeLink = document.querySelector(`.navbar-nav .nav-link[onclick*="'${pageId}'"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+            // Cas particulier pour le lien Admin
+            if (pageId === 'adminPage') {
+                document.querySelector('.navbar-nav .nav-link[onclick*="adminLogin"]').classList.add('active');
+            }
+        }
+
+        // --- INITIALISATION ---
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            updateUI(); 
+            showPage('home'); // Affiche la page d'accueil au démarrage
+        });
+    </script>
+</body>
+</html>
